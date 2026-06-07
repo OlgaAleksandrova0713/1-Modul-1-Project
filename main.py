@@ -2,10 +2,35 @@ import asyncio
 import logging
 from aiogram import Bot, Dispatcher
 import config
+from handlers import common, echo, puppies_choice, inline_handlers
+from services.chat_gpt import ChatGPTService
 
-TOKEN_TG = config.token_telegram
-TOKEN_OPENAI = config.token_openai
+
+
+# Запускаем бота
+async def main():
+    TOKEN_TG = config.token_telegram
+    TOKEN_OPENAI = config.token_openai_key
+
+    # Включаем логирование
+    logging.basicConfig(level=logging.INFO)
+
+    # Создаем экземпляр класса
+    bot = Bot(token=TOKEN_TG)
+    dp = Dispatcher()
+
+    chat_gpt_service = ChatGPTService(api_key=TOKEN_OPENAI)
+    dp["chat_gpt_service"] = chat_gpt_service
+
+    dp.include_router(common.router)
+    dp.include_router(puppies_choice.router)
+    dp.include_router(inline_handlers.router)
+    dp.include_router(echo.router)
+
+    await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
-    print(TOKEN_TG)
-    print(TOKEN_OPENAI)
+    asyncio.run(main())
+
+
